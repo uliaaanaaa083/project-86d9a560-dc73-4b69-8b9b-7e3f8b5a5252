@@ -89,3 +89,7 @@ export function setCardKnown(moduleId: string, cardId: string, known: boolean) {
     ),
   );
 }
+
+export function deleteModule(id: string) {
+  write(read().filter((m) => m.id !== id));
+}
