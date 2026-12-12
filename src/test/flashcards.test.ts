@@ -1,5 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { moduleBackTarget, modulePercent, parseBulk, parseOrigin, seedModules, termsLabel } from "@/lib/flashcards";
+import {
+  activeFilterIds,
+  featuredModules,
+  moduleBackTarget,
+  modulePercent,
+  pageModules,
+  parseBulk,
+  parseOrigin,
+  seedModules,
+  termsLabel,
+} from "@/lib/flashcards";
 
 const card = (known: boolean, i: number) => ({ id: `c${i}`, term: "a", definition: "б", known });
 
@@ -50,5 +60,28 @@ describe("back arrow from a module", () => {
   it("returns to the Library when opened from the Library or by a direct link", () => {
     expect(moduleBackTarget(parseOrigin({}))).toBe("/library");
     expect(moduleBackTarget(parseOrigin({ from: "anything" }))).toBe("/library");
+  });
+});
+
+describe("featured card module filter", () => {
+  const modules = [{ id: "m1" }, { id: "m2" }, { id: "m3" }, { id: "m4" }];
+
+  it("pulls words only from the selected modules", () => {
+    expect(featuredModules(modules, ["m1", "m4"])).toEqual([{ id: "m1" }, { id: "m4" }]);
+    expect(activeFilterIds(modules, ["m1", "m4"])).toHaveLength(2);
+  });
+
+  it("falls back to all modules when none is selected", () => {
+    expect(featuredModules(modules, [])).toEqual(modules);
+    expect(featuredModules(modules, ["deleted"])).toEqual(modules);
+    expect(activeFilterIds(modules, ["deleted"])).toEqual([]);
+  });
+});
+
+describe("home module pages", () => {
+  it("groups modules into pages of up to 4", () => {
+    const nine = Array.from({ length: 9 }, (_, i) => i + 1);
+    expect(pageModules(nine)).toEqual([[1, 2, 3, 4], [5, 6, 7, 8], [9]]);
+    expect(pageModules([])).toEqual([]);
   });
 });

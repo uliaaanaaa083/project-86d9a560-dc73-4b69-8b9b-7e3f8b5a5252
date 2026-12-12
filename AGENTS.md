@@ -37,3 +37,4 @@ use the editor.
 - Shared UI for the app lives in `src/components/flashcards`; colors and fonts come only from tokens in `src/styles.css`. Why: one place to restyle.
 - The module editor is a full-height column whose card list scrolls inside it (`data-testid="card-list-scroll"`), not the page. Why: the header and the + button must stay put while the list scrolls.
 - Where a module was opened from travels as the optional `from` search param (`parseOrigin` / `moduleBackTarget` in `src/lib/flashcards.ts`) on the module, study and edit routes; pass `search={origin}` on links between them. Why: the back arrow must return to the screen the user came from, also after a refresh.
+- The Home featured-card module filter is stored in `localStorage` through `src/hooks/use-featured-filter.ts`; its rules (`activeFilterIds`, `featuredModules`) and Home paging (`pageModules`) are pure functions in `src/lib/flashcards.ts`. Why: same device-only storage and testable rules as modules.

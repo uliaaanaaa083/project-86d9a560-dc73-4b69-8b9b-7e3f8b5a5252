@@ -1,6 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { MoreHorizontal, Search } from "lucide-react";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { ChevronLeft, ChevronRight, ListFilter, MoreHorizontal, Search } from "lucide-react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { FeaturedFilterDialog } from "@/components/flashcards/FeaturedFilterDialog";
+import { PagerDots } from "@/components/flashcards/PagerDots";
 import { PercentBadge } from "@/components/flashcards/PercentBadge";
 import {
   DropdownMenu,
@@ -8,8 +10,9 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { useFeaturedFilter } from "@/hooks/use-featured-filter";
 import { useModules } from "@/hooks/use-modules";
-import { modulePercent, type StudyModule } from "@/lib/flashcards";
+import { activeFilterIds, featuredModules, modulePercent, pageModules, type StudyModule } from "@/lib/flashcards";
 import { pageHead } from "@/lib/seo";
 
 // The home route ships no og:image, so serve-time hosting can inject the
@@ -26,12 +29,19 @@ export const Route = createFileRoute("/")({
 type FeaturedPick = { moduleId: string; cardId: string };
 
 function Featured({ modules }: { modules: StudyModule[] }) {
+  const filterIds = useFeaturedFilter();
+  const source = useMemo(() => featuredModules(modules, filterIds), [modules, filterIds]);
+  const activeCount = activeFilterIds(modules, filterIds).length;
+  const filterKey = filterIds.join("|");
+  const shownFilter = useRef<string | null>(null);
+
   const [picks, setPicks] = useState<FeaturedPick[]>([]);
   const [active, setActive] = useState(0);
+  const [filterOpen, setFilterOpen] = useState(false);
   const scroller = useRef<HTMLDivElement | null>(null);
 
   const shuffle = useCallback(() => {
-    const all = modules.flatMap((m) => m.cards.map((c) => ({ moduleId: m.id, cardId: c.id })));
+    const all = source.flatMap((m) => m.cards.map((c) => ({ moduleId: m.id, cardId: c.id })));
     for (let i = all.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
       const a = all[i];
@@ -44,22 +54,43 @@ function Featured({ modules }: { modules: StudyModule[] }) {
     setPicks(all.slice(0, 4));
     setActive(0);
     scroller.current?.scrollTo({ left: 0 });
-  }, [modules]);
+  }, [source]);
 
+  // New words on first show and whenever the chosen modules change.
   useEffect(() => {
-    if (picks.length === 0) shuffle();
-  }, [picks.length, shuffle]);
+    if (picks.length > 0 && shownFilter.current === filterKey) return;
+    shownFilter.current = filterKey;
+    shuffle();
+  }, [picks.length, filterKey, shuffle]);
 
   const items = picks.flatMap((pick) => {
-    const module = modules.find((m) => m.id === pick.moduleId);
+    const module = source.find((m) => m.id === pick.moduleId);
     const card = module?.cards.find((c) => c.id === pick.cardId);
     return module && card ? [{ module, card }] : [];
   });
 
+  const filterDialog = filterOpen ? (
+    <FeaturedFilterDialog modules={modules} selected={filterIds} onClose={() => setFilterOpen(false)} />
+  ) : null;
+
   if (items.length === 0) {
     return (
       <div className="rounded-lg border border-border bg-card p-8 text-center text-sm text-muted-foreground">
-        Додайте перший модуль, щоб повторювати слова тут.
+        {activeCount > 0 ? (
+          <>
+            <p>У вибраних модулях ще немає слів.</p>
+            <button
+              type="button"
+              onClick={() => setFilterOpen(true)}
+              className="mt-4 rounded-full border border-border bg-background px-4 py-2 font-medium text-foreground"
+            >
+              Вибрати модулі для слів
+            </button>
+          </>
+        ) : (
+          "Додайте перший модуль, щоб повторювати слова тут."
+        )}
+        {filterDialog}
       </div>
     );
   }
@@ -81,7 +112,7 @@ function Featured({ modules }: { modules: StudyModule[] }) {
       >
         {items.map(({ module, card }) => (
           <div key={card.id} className="w-full shrink-0 snap-center">
-            <div className="relative flex min-h-56 flex-col items-center justify-center rounded-lg border border-border bg-card px-6 py-10 text-center">
+            <div className="relative flex min-h-56 flex-col items-center justify-center rounded-lg border border-border bg-card px-6 py-12 text-center">
               <span className="absolute left-5 top-4 max-w-[60%] truncate text-xs font-medium text-muted-foreground">
                 {module.title}
               </span>
@@ -98,31 +129,23 @@ function Featured({ modules }: { modules: StudyModule[] }) {
                       Перейти до модуля
                     </Link>
                   </DropdownMenuItem>
-                  <DropdownMenuItem onSelect={shuffle}>Показати інші слова</DropdownMenuItem>
+                  <DropdownMenuItem onSelect={() => setFilterOpen(true)}>Вибрати модулі для слів</DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
               <p className="break-words font-serif text-4xl font-semibold leading-tight">{card.term}</p>
               <p className="mt-3 text-lg text-muted-foreground">{card.definition}</p>
+              {activeCount > 0 ? (
+                <span className="absolute bottom-3 inline-flex items-center gap-1 text-xs font-medium text-muted-foreground">
+                  <ListFilter className="size-3.5" strokeWidth={1.8} />
+                  Вибрані модулі ({activeCount})
+                </span>
+              ) : null}
             </div>
           </div>
         ))}
       </div>
-      <div className="mt-3 flex justify-center gap-1">
-        {items.map(({ card }, i) => (
-          <button
-            key={card.id}
-            type="button"
-            aria-label={`Картка ${i + 1}`}
-            aria-current={i === active}
-            onClick={() => goTo(i)}
-            className="inline-flex size-6 items-center justify-center"
-          >
-            <span
-              className={`size-2 rounded-full border border-foreground transition-colors ${i === active ? "bg-foreground" : "bg-transparent"}`}
-            />
-          </button>
-        ))}
-      </div>
+      <PagerDots count={items.length} active={Math.min(active, items.length - 1)} label="Картка" onSelect={goTo} />
+      {filterDialog}
     </section>
   );
 }
@@ -144,6 +167,74 @@ function ModuleTile({ module }: { module: StudyModule }) {
   );
 }
 
+const pagerButtonClass =
+  "inline-flex size-9 items-center justify-center rounded-full border border-border bg-card disabled:opacity-40";
+
+function ModulePages({ modules }: { modules: StudyModule[] }) {
+  const pages = pageModules(modules, 4);
+  const scroller = useRef<HTMLDivElement | null>(null);
+  const [page, setPage] = useState(0);
+  const current = Math.min(page, pages.length - 1);
+
+  const goTo = (index: number) => {
+    const el = scroller.current;
+    if (el) el.scrollTo({ left: index * el.clientWidth, behavior: "smooth" });
+  };
+
+  return (
+    <section aria-label="Останні модулі">
+      <div className="mb-3 mt-6 flex items-center justify-between gap-3">
+        <h2 className="text-lg font-semibold">Останні модулі</h2>
+        {pages.length > 1 ? (
+          <div className="flex shrink-0 gap-2">
+            <button
+              type="button"
+              aria-label="Попередні модулі"
+              disabled={current === 0}
+              onClick={() => goTo(current - 1)}
+              className={pagerButtonClass}
+            >
+              <ChevronLeft className="size-5" strokeWidth={1.8} />
+            </button>
+            <button
+              type="button"
+              aria-label="Наступні модулі"
+              disabled={current === pages.length - 1}
+              onClick={() => goTo(current + 1)}
+              className={pagerButtonClass}
+            >
+              <ChevronRight className="size-5" strokeWidth={1.8} />
+            </button>
+          </div>
+        ) : null}
+      </div>
+      <div
+        ref={scroller}
+        data-testid="module-pages"
+        onScroll={(e) => {
+          const el = e.currentTarget;
+          setPage(Math.round(el.scrollLeft / Math.max(el.clientWidth, 1)));
+        }}
+        className="no-scrollbar flex snap-x snap-mandatory items-start overflow-x-auto"
+      >
+        {pages.map((group, i) => (
+          <div
+            key={group[0]?.id ?? i}
+            role="group"
+            aria-label={`Модулі, сторінка ${i + 1}`}
+            className="grid w-full shrink-0 snap-center grid-cols-2 gap-3"
+          >
+            {group.map((m) => (
+              <ModuleTile key={m.id} module={m} />
+            ))}
+          </div>
+        ))}
+      </div>
+      <PagerDots count={pages.length} active={current} label="Сторінка модулів" onSelect={goTo} />
+    </section>
+  );
+}
+
 function Index() {
   const modules = useModules();
   const [query, setQuery] = useState("");
@@ -156,7 +247,7 @@ function Index() {
           m.title.toLowerCase().includes(q) ||
           m.cards.some((c) => c.term.toLowerCase().includes(q) || c.definition.toLowerCase().includes(q)),
       )
-    : sorted.slice(0, 4);
+    : sorted;
 
   return (
     <main className="px-5 pb-28 pt-5">
@@ -197,17 +288,26 @@ function Index() {
               <Featured modules={modules} />
             </div>
           )}
-          <h2 className="mb-3 mt-6 text-lg font-semibold">{q ? "Результати пошуку" : "Останні модулі"}</h2>
-          {shown.length > 0 ? (
-            <div className="grid grid-cols-2 gap-3">
-              {shown.map((m) => (
-                <ModuleTile key={m.id} module={m} />
-              ))}
-            </div>
+          {q ? (
+            <>
+              <h2 className="mb-3 mt-6 text-lg font-semibold">Результати пошуку</h2>
+              {shown.length > 0 ? (
+                <div className="grid grid-cols-2 gap-3">
+                  {shown.map((m) => (
+                    <ModuleTile key={m.id} module={m} />
+                  ))}
+                </div>
+              ) : (
+                <p className="text-sm text-muted-foreground">Нічого не знайдено.</p>
+              )}
+            </>
+          ) : shown.length > 0 ? (
+            <ModulePages modules={shown} />
           ) : (
-            <p className="text-sm text-muted-foreground">
-              {q ? "Нічого не знайдено." : "Модулів ще немає — створіть перший."}
-            </p>
+            <>
+              <h2 className="mb-3 mt-6 text-lg font-semibold">Останні модулі</h2>
+              <p className="text-sm text-muted-foreground">Модулів ще немає — створіть перший.</p>
+            </>
           )}
         </>
       )}

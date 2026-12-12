@@ -123,3 +123,22 @@ export function parseOrigin(search: Record<string, unknown>): ModuleOrigin {
 export function moduleBackTarget(origin: ModuleOrigin): "/" | "/library" {
   return origin.from === "home" ? "/" : "/library";
 }
+
+/** Chosen modules that still exist; choosing none or every module means "no filter". */
+export function activeFilterIds(modules: Pick<StudyModule, "id">[], selected: string[]): string[] {
+  const kept = modules.map((m) => m.id).filter((id) => selected.includes(id));
+  return kept.length === modules.length ? [] : kept;
+}
+
+/** Modules the featured card may pull words from: the chosen ones, or all when none is chosen. */
+export function featuredModules<T extends Pick<StudyModule, "id">>(modules: T[], selected: string[]): T[] {
+  const ids = activeFilterIds(modules, selected);
+  return ids.length === 0 ? modules : modules.filter((m) => ids.includes(m.id));
+}
+
+/** Splits modules into Home pages of up to `size` (a 2x2 grid by default). */
+export function pageModules<T>(items: T[], size = 4): T[][] {
+  const pages: T[][] = [];
+  for (let i = 0; i < items.length; i += size) pages.push(items.slice(i, i + size));
+  return pages;
+}
