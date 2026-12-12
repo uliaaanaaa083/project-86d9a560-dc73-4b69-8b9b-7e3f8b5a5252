@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
   activeFilterIds,
+  buildTestQuestions,
+  isAnswerCorrect,
   featuredModules,
   moduleBackTarget,
   modulePercent,
@@ -83,5 +85,44 @@ describe("home module pages", () => {
     const nine = Array.from({ length: 9 }, (_, i) => i + 1);
     expect(pageModules(nine)).toEqual([[1, 2, 3, 4], [5, 6, 7, 8], [9]]);
     expect(pageModules([])).toEqual([]);
+  });
+});
+
+describe("test mode", () => {
+  const cards = [
+    { id: "c1", term: "Apple", definition: "Яблуко" },
+    { id: "c2", term: "Bread", definition: "Хліб" },
+  ];
+
+  it("accepts answers ignoring letter case and surrounding spaces", () => {
+    expect(isAnswerCorrect("  яБЛУКО ", "Яблуко")).toBe(true);
+    expect(isAnswerCorrect("apple", "Apple")).toBe(true);
+    expect(isAnswerCorrect("Яблука", "Яблуко")).toBe(false);
+    expect(isAnswerCorrect("", "Яблуко")).toBe(false);
+  });
+
+  it("shows the term and expects the definition in Термін → Значення", () => {
+    expect(buildTestQuestions(cards, "term-to-definition")[0]).toEqual({
+      cardId: "c1",
+      direction: "term-to-definition",
+      prompt: "Apple",
+      expected: "Яблуко",
+    });
+  });
+
+  it("shows the definition and expects the term in Значення → Термін", () => {
+    expect(buildTestQuestions(cards, "definition-to-term")[1]).toEqual({
+      cardId: "c2",
+      direction: "definition-to-term",
+      prompt: "Хліб",
+      expected: "Bread",
+    });
+  });
+
+  it("picks a direction per question in the mixed type", () => {
+    const rolls = [0.1, 0.9];
+    const questions = buildTestQuestions(cards, "mixed", () => rolls.shift() ?? 0);
+    expect(questions.map((q) => q.direction)).toEqual(["term-to-definition", "definition-to-term"]);
+    expect(questions.map((q) => q.expected)).toEqual(["Яблуко", "Bread"]);
   });
 });

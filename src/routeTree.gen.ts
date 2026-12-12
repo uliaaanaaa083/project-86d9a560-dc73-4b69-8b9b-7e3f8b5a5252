@@ -16,6 +16,7 @@ import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as ModuleIdRouteImport } from './routes/module.$id'
 import { Route as ModuleIdEditRouteImport } from './routes/module.$id_.edit'
 import { Route as ModuleIdStudyRouteImport } from './routes/module.$id_.study'
+import { Route as ModuleIdTestRouteImport } from './routes/module.$id_.test'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -52,6 +53,11 @@ const ModuleIdStudyRoute = ModuleIdStudyRouteImport.update({
   path: '/module/$id/study',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ModuleIdTestRoute = ModuleIdTestRouteImport.update({
+  id: '/module/$id_/test',
+  path: '/module/$id/test',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -61,6 +67,7 @@ export interface FileRoutesByFullPath {
   '/module/$id': typeof ModuleIdRoute
   '/module/$id/edit': typeof ModuleIdEditRoute
   '/module/$id/study': typeof ModuleIdStudyRoute
+  '/module/$id/test': typeof ModuleIdTestRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -70,6 +77,7 @@ export interface FileRoutesByTo {
   '/module/$id': typeof ModuleIdRoute
   '/module/$id/edit': typeof ModuleIdEditRoute
   '/module/$id/study': typeof ModuleIdStudyRoute
+  '/module/$id/test': typeof ModuleIdTestRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -80,6 +88,7 @@ export interface FileRoutesById {
   '/module/$id': typeof ModuleIdRoute
   '/module/$id_/edit': typeof ModuleIdEditRoute
   '/module/$id_/study': typeof ModuleIdStudyRoute
+  '/module/$id_/test': typeof ModuleIdTestRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -91,6 +100,7 @@ export interface FileRouteTypes {
     | '/module/$id'
     | '/module/$id/edit'
     | '/module/$id/study'
+    | '/module/$id/test'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -100,6 +110,7 @@ export interface FileRouteTypes {
     | '/module/$id'
     | '/module/$id/edit'
     | '/module/$id/study'
+    | '/module/$id/test'
   id:
     | '__root__'
     | '/'
@@ -109,6 +120,7 @@ export interface FileRouteTypes {
     | '/module/$id'
     | '/module/$id_/edit'
     | '/module/$id_/study'
+    | '/module/$id_/test'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -119,6 +131,7 @@ export interface RootRouteChildren {
   ModuleIdRoute: typeof ModuleIdRoute
   ModuleIdEditRoute: typeof ModuleIdEditRoute
   ModuleIdStudyRoute: typeof ModuleIdStudyRoute
+  ModuleIdTestRoute: typeof ModuleIdTestRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -172,6 +185,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ModuleIdStudyRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/module/$id_/test': {
+      id: '/module/$id_/test'
+      path: '/module/$id/test'
+      fullPath: '/module/$id/test'
+      preLoaderRoute: typeof ModuleIdTestRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -183,6 +203,7 @@ const rootRouteChildren: RootRouteChildren = {
   ModuleIdRoute: ModuleIdRoute,
   ModuleIdEditRoute: ModuleIdEditRoute,
   ModuleIdStudyRoute: ModuleIdStudyRoute,
+  ModuleIdTestRoute: ModuleIdTestRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

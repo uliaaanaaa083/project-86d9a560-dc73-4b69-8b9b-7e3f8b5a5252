@@ -142,3 +142,33 @@ export function pageModules<T>(items: T[], size = 4): T[][] {
   for (let i = 0; i < items.length; i += size) pages.push(items.slice(i, i + size));
   return pages;
 }
+
+export type TestDirection = "term-to-definition" | "definition-to-term";
+export type TestMode = TestDirection | "mixed";
+export type TestQuestion = { cardId: string; direction: TestDirection; prompt: string; expected: string };
+
+export const testDirectionLabel: Record<TestDirection, string> = {
+  "term-to-definition": "Термін → Значення",
+  "definition-to-term": "Значення → Термін",
+};
+
+/** A typed answer counts when it matches ignoring letter case and spaces around it. */
+export function isAnswerCorrect(answer: string, expected: string): boolean {
+  const normalize = (value: string) => value.trim().toLocaleLowerCase();
+  return normalize(answer) === normalize(expected);
+}
+
+/** One question per card; "mixed" picks the direction at random for each question. */
+export function buildTestQuestions(
+  cards: Pick<Flashcard, "id" | "term" | "definition">[],
+  mode: TestMode,
+  random: () => number = Math.random,
+): TestQuestion[] {
+  return cards.map((card) => {
+    const direction: TestDirection =
+      mode === "mixed" ? (random() < 0.5 ? "term-to-definition" : "definition-to-term") : mode;
+    return direction === "term-to-definition"
+      ? { cardId: card.id, direction, prompt: card.term, expected: card.definition }
+      : { cardId: card.id, direction, prompt: card.definition, expected: card.term };
+  });
+}

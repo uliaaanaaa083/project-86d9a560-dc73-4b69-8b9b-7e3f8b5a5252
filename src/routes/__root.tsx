@@ -133,6 +133,7 @@ function RootComponent() {
     pathname.startsWith("/create") ||
     pathname.startsWith("/profile") ||
     pathname.endsWith("/study") ||
+    pathname.endsWith("/test") ||
     pathname.endsWith("/edit");
 
   return (

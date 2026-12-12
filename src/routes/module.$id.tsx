@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowLeft, Check, Pencil } from "lucide-react";
+import { ArrowLeft, Check, Layers, Pencil, PenLine } from "lucide-react";
 import { ModuleMissing } from "@/components/flashcards/ModuleMissing";
 import { PercentBadge } from "@/components/flashcards/PercentBadge";
 import { ScreenHeader, iconButtonClass } from "@/components/flashcards/ScreenHeader";
@@ -55,14 +55,26 @@ function ModuleDetails() {
 
         <div className="mt-4 space-y-3">
           {module.cards.length > 0 ? (
-            <Link
-              to="/module/$id/study"
-              params={{ id: module.id }}
-              search={origin}
-              className="flex h-14 items-center justify-center rounded-full border border-border bg-primary text-base font-semibold text-primary-foreground"
-            >
-              Вчити картки
-            </Link>
+            <div className="grid grid-cols-2 gap-3">
+              <Link
+                to="/module/$id/study"
+                params={{ id: module.id }}
+                search={origin}
+                className="flex h-24 flex-col items-center justify-center gap-2 rounded-lg border border-border bg-primary px-3 text-center text-base font-semibold text-primary-foreground"
+              >
+                <Layers className="size-6" strokeWidth={1.6} />
+                Режим карток
+              </Link>
+              <Link
+                to="/module/$id/test"
+                params={{ id: module.id }}
+                search={origin}
+                className="flex h-24 flex-col items-center justify-center gap-2 rounded-lg border border-border bg-primary px-3 text-center text-base font-semibold text-primary-foreground"
+              >
+                <PenLine className="size-6" strokeWidth={1.6} />
+                Режим тесту
+              </Link>
+            </div>
           ) : null}
           <Link
             to="/module/$id/edit"
