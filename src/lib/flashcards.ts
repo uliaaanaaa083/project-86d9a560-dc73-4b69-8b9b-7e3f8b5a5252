@@ -112,3 +112,14 @@ export function seedModules(): StudyModule[] {
     ]),
   ];
 }
+
+/** Where a module was opened from; decides where its back arrow leads. Library is the default. */
+export type ModuleOrigin = { from?: "home" };
+
+export function parseOrigin(search: Record<string, unknown>): ModuleOrigin {
+  return search["from"] === "home" ? { from: "home" } : {};
+}
+
+export function moduleBackTarget(origin: ModuleOrigin): "/" | "/library" {
+  return origin.from === "home" ? "/" : "/library";
+}

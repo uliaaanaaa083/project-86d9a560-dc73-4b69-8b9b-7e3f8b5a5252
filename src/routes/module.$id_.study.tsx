@@ -4,26 +4,28 @@ import { useState } from "react";
 import { ModuleMissing } from "@/components/flashcards/ModuleMissing";
 import { iconButtonClass } from "@/components/flashcards/ScreenHeader";
 import { setCardKnown, useModules } from "@/hooks/use-modules";
-import { modulePercent, type StudyModule } from "@/lib/flashcards";
+import { modulePercent, parseOrigin, type ModuleOrigin, type StudyModule } from "@/lib/flashcards";
 import { pageHead } from "@/lib/seo";
 
 export const Route = createFileRoute("/module/$id_/study")({
+  validateSearch: parseOrigin,
   head: () => pageHead("Вчити картки — Картки", "Гортайте картки та відмічайте слова, які вже знаєте."),
   component: StudyRoute,
 });
 
 function StudyRoute() {
   const { id } = Route.useParams();
+  const origin = Route.useSearch();
   const modules = useModules();
   if (modules === null) return null;
   const module = modules.find((m) => m.id === id);
-  return module ? <Study key={module.id} module={module} /> : <ModuleMissing />;
+  return module ? <Study key={module.id} module={module} origin={origin} /> : <ModuleMissing />;
 }
 
 const faceClass =
   "absolute inset-0 flex flex-col items-center justify-center rounded-lg border border-border bg-card p-8 text-center [backface-visibility:hidden]";
 
-function Study({ module }: { module: StudyModule }) {
+function Study({ module, origin }: { module: StudyModule; origin: ModuleOrigin }) {
   const [index, setIndex] = useState(0);
   const [flipped, setFlipped] = useState(false);
   const total = module.cards.length;
@@ -40,7 +42,7 @@ function Study({ module }: { module: StudyModule }) {
   return (
     <main className="flex min-h-dvh flex-col px-5 pb-8">
       <header className="grid grid-cols-[2.5rem_minmax(0,1fr)_2.5rem] items-center py-3">
-        <Link to="/module/$id" params={{ id: module.id }} aria-label="Назад" className={`${iconButtonClass} -ml-2`}>
+        <Link to="/module/$id" params={{ id: module.id }} search={origin} aria-label="Назад" className={`${iconButtonClass} -ml-2`}>
           <ArrowLeft className="size-5" strokeWidth={1.8} />
         </Link>
         <p className="text-center text-base font-semibold" aria-label="Прогрес">
@@ -117,6 +119,7 @@ function Study({ module }: { module: StudyModule }) {
             <Link
               to="/module/$id"
               params={{ id: module.id }}
+              search={origin}
               className="flex h-14 items-center justify-center rounded-full border border-border bg-primary text-base font-semibold text-primary-foreground"
             >
               До модуля

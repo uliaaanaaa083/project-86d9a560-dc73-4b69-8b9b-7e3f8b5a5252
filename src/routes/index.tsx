@@ -94,8 +94,8 @@ function Featured({ modules }: { modules: StudyModule[] }) {
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end" className="rounded-xl border-border shadow-none">
                   <DropdownMenuItem asChild>
-                    <Link to="/module/$id" params={{ id: module.id }}>
-                      Відкрити модуль
+                    <Link to="/module/$id" params={{ id: module.id }} search={{ from: "home" }}>
+                      Перейти до модуля
                     </Link>
                   </DropdownMenuItem>
                   <DropdownMenuItem onSelect={shuffle}>Показати інші слова</DropdownMenuItem>
@@ -132,6 +132,7 @@ function ModuleTile({ module }: { module: StudyModule }) {
     <Link
       to="/module/$id"
       params={{ id: module.id }}
+      search={{ from: "home" }}
       className="flex min-h-32 flex-col rounded-lg border border-border bg-card p-4 transition-colors hover:border-foreground/40"
     >
       <span className="line-clamp-2 font-semibold leading-snug">{module.title}</span>

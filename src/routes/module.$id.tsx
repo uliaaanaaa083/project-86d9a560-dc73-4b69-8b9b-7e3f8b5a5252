@@ -4,16 +4,18 @@ import { ModuleMissing } from "@/components/flashcards/ModuleMissing";
 import { PercentBadge } from "@/components/flashcards/PercentBadge";
 import { ScreenHeader, iconButtonClass } from "@/components/flashcards/ScreenHeader";
 import { useModules } from "@/hooks/use-modules";
-import { modulePercent, termsLabel } from "@/lib/flashcards";
+import { moduleBackTarget, modulePercent, parseOrigin, termsLabel } from "@/lib/flashcards";
 import { pageHead } from "@/lib/seo";
 
 export const Route = createFileRoute("/module/$id")({
+  validateSearch: parseOrigin,
   head: () => pageHead("Модуль — Картки", "Перегляд модуля: прогрес і всі терміни зі значеннями."),
   component: ModuleDetails,
 });
 
 function ModuleDetails() {
   const { id } = Route.useParams();
+  const origin = Route.useSearch();
   const modules = useModules();
   if (modules === null) return null;
   const module = modules.find((m) => m.id === id);
@@ -24,7 +26,7 @@ function ModuleDetails() {
     <main className="pb-28">
       <ScreenHeader
         back={
-          <Link to="/library" aria-label="Назад" className={iconButtonClass}>
+          <Link to={moduleBackTarget(origin)} aria-label="Назад" className={iconButtonClass}>
             <ArrowLeft className="size-5" strokeWidth={1.8} />
           </Link>
         }
@@ -56,6 +58,7 @@ function ModuleDetails() {
             <Link
               to="/module/$id/study"
               params={{ id: module.id }}
+              search={origin}
               className="flex h-14 items-center justify-center rounded-full border border-border bg-primary text-base font-semibold text-primary-foreground"
             >
               Вчити картки
@@ -64,6 +67,7 @@ function ModuleDetails() {
           <Link
             to="/module/$id/edit"
             params={{ id: module.id }}
+            search={origin}
             className="flex h-12 items-center justify-center gap-2 rounded-full border border-border bg-background text-sm font-medium"
           >
             <Pencil className="size-4" strokeWidth={1.6} />

@@ -2,13 +2,13 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import { ArrowLeft, Camera, Check, Plus, Settings, Trash2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { saveModule } from "@/hooks/use-modules";
-import { parseBulk, type StudyModule } from "@/lib/flashcards";
+import { parseBulk, type ModuleOrigin, type StudyModule } from "@/lib/flashcards";
 import { InfoDialog } from "./InfoDialog";
 import { ScreenHeader, iconButtonClass } from "./ScreenHeader";
 
 type Draft = { key: string; id: string | null; term: string; definition: string; known: boolean };
 
-export function ModuleEditor({ initial }: { initial?: StudyModule }) {
+export function ModuleEditor({ initial, origin = {} }: { initial?: StudyModule; origin?: ModuleOrigin }) {
   const navigate = useNavigate();
   const counter = useRef(0);
   const lastCard = useRef<HTMLLIElement | null>(null);
@@ -72,11 +72,11 @@ export function ModuleEditor({ initial }: { initial?: StudyModule }) {
       title,
       cards: ready.map(({ id: cardId, term, definition, known }) => ({ id: cardId, term, definition, known })),
     });
-    void navigate({ to: "/module/$id", params: { id } });
+    void navigate({ to: "/module/$id", params: { id }, search: origin });
   };
 
   const back = initial ? (
-    <Link to="/module/$id" params={{ id: initial.id }} aria-label="Назад" className={iconButtonClass}>
+    <Link to="/module/$id" params={{ id: initial.id }} search={origin} aria-label="Назад" className={iconButtonClass}>
       <ArrowLeft className="size-5" strokeWidth={1.8} />
     </Link>
   ) : (
@@ -86,7 +86,7 @@ export function ModuleEditor({ initial }: { initial?: StudyModule }) {
   );
 
   return (
-    <div className="pb-28">
+    <div className="flex h-dvh flex-col overflow-hidden">
       <ScreenHeader
         back={back}
         title={initial ? "Редагувати модуль" : "Створити модуль"}
@@ -102,7 +102,10 @@ export function ModuleEditor({ initial }: { initial?: StudyModule }) {
         }
       />
 
-      <div className="space-y-5 px-5 pt-2">
+      <div
+        data-testid="card-list-scroll"
+        className="min-h-0 flex-1 space-y-5 overflow-y-auto overscroll-contain px-5 pb-24 pt-2"
+      >
         <div>
           <input
             aria-label="Назва модуля"

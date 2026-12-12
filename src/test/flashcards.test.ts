@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { modulePercent, parseBulk, seedModules, termsLabel } from "@/lib/flashcards";
+import { moduleBackTarget, modulePercent, parseBulk, parseOrigin, seedModules, termsLabel } from "@/lib/flashcards";
 
 const card = (known: boolean, i: number) => ({ id: `c${i}`, term: "a", definition: "б", known });
 
@@ -39,5 +39,16 @@ describe("term count wording", () => {
 describe("sample data", () => {
   it("starts with 4 modules", () => {
     expect(seedModules()).toHaveLength(4);
+  });
+});
+
+describe("back arrow from a module", () => {
+  it("returns to Home when the module was opened from Home", () => {
+    expect(moduleBackTarget(parseOrigin({ from: "home" }))).toBe("/");
+  });
+
+  it("returns to the Library when opened from the Library or by a direct link", () => {
+    expect(moduleBackTarget(parseOrigin({}))).toBe("/library");
+    expect(moduleBackTarget(parseOrigin({ from: "anything" }))).toBe("/library");
   });
 });
