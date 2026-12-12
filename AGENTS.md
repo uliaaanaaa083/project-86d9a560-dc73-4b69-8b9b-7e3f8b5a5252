@@ -28,3 +28,10 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+
+- Screens are routes under `src/routes` (not a state-based page switcher); `__root.tsx` hides the bottom nav by pathname. Why: the stack requires file routes, and navigation stays instant.
+- Modules, cards and progress live in `localStorage` through `src/hooks/use-modules.ts` (`useSyncExternalStore`, `null` until hydrated). Why: the user asked for device-only storage, and this avoids hydration mismatches.
+- Pure rules (completion percent, bulk-import parsing, plural wording, sample data) stay in `src/lib/flashcards.ts` with tests in `src/test/flashcards.test.ts`. Why: keeps the rules testable without a browser.
+- Shared UI for the app lives in `src/components/flashcards`; colors and fonts come only from tokens in `src/styles.css`. Why: one place to restyle.

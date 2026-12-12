@@ -10,33 +10,115 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as CreateRouteImport } from './routes/create'
+import { Route as LibraryRouteImport } from './routes/library'
+import { Route as ProfileRouteImport } from './routes/profile'
+import { Route as ModuleIdRouteImport } from './routes/module.$id'
+import { Route as ModuleIdEditRouteImport } from './routes/module.$id_.edit'
+import { Route as ModuleIdStudyRouteImport } from './routes/module.$id_.study'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CreateRoute = CreateRouteImport.update({
+  id: '/create',
+  path: '/create',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LibraryRoute = LibraryRouteImport.update({
+  id: '/library',
+  path: '/library',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProfileRoute = ProfileRouteImport.update({
+  id: '/profile',
+  path: '/profile',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ModuleIdRoute = ModuleIdRouteImport.update({
+  id: '/module/$id',
+  path: '/module/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ModuleIdEditRoute = ModuleIdEditRouteImport.update({
+  id: '/module/$id_/edit',
+  path: '/module/$id/edit',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ModuleIdStudyRoute = ModuleIdStudyRouteImport.update({
+  id: '/module/$id_/study',
+  path: '/module/$id/study',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/create': typeof CreateRoute
+  '/library': typeof LibraryRoute
+  '/profile': typeof ProfileRoute
+  '/module/$id': typeof ModuleIdRoute
+  '/module/$id/edit': typeof ModuleIdEditRoute
+  '/module/$id/study': typeof ModuleIdStudyRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/create': typeof CreateRoute
+  '/library': typeof LibraryRoute
+  '/profile': typeof ProfileRoute
+  '/module/$id': typeof ModuleIdRoute
+  '/module/$id/edit': typeof ModuleIdEditRoute
+  '/module/$id/study': typeof ModuleIdStudyRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/create': typeof CreateRoute
+  '/library': typeof LibraryRoute
+  '/profile': typeof ProfileRoute
+  '/module/$id': typeof ModuleIdRoute
+  '/module/$id_/edit': typeof ModuleIdEditRoute
+  '/module/$id_/study': typeof ModuleIdStudyRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/create'
+    | '/library'
+    | '/profile'
+    | '/module/$id'
+    | '/module/$id/edit'
+    | '/module/$id/study'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/create'
+    | '/library'
+    | '/profile'
+    | '/module/$id'
+    | '/module/$id/edit'
+    | '/module/$id/study'
+  id:
+    | '__root__'
+    | '/'
+    | '/create'
+    | '/library'
+    | '/profile'
+    | '/module/$id'
+    | '/module/$id_/edit'
+    | '/module/$id_/study'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  CreateRoute: typeof CreateRoute
+  LibraryRoute: typeof LibraryRoute
+  ProfileRoute: typeof ProfileRoute
+  ModuleIdRoute: typeof ModuleIdRoute
+  ModuleIdEditRoute: typeof ModuleIdEditRoute
+  ModuleIdStudyRoute: typeof ModuleIdStudyRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +130,59 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/create': {
+      id: '/create'
+      path: '/create'
+      fullPath: '/create'
+      preLoaderRoute: typeof CreateRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/library': {
+      id: '/library'
+      path: '/library'
+      fullPath: '/library'
+      preLoaderRoute: typeof LibraryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/profile': {
+      id: '/profile'
+      path: '/profile'
+      fullPath: '/profile'
+      preLoaderRoute: typeof ProfileRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/module/$id': {
+      id: '/module/$id'
+      path: '/module/$id'
+      fullPath: '/module/$id'
+      preLoaderRoute: typeof ModuleIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/module/$id_/edit': {
+      id: '/module/$id_/edit'
+      path: '/module/$id/edit'
+      fullPath: '/module/$id/edit'
+      preLoaderRoute: typeof ModuleIdEditRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/module/$id_/study': {
+      id: '/module/$id_/study'
+      path: '/module/$id/study'
+      fullPath: '/module/$id/study'
+      preLoaderRoute: typeof ModuleIdStudyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  CreateRoute: CreateRoute,
+  LibraryRoute: LibraryRoute,
+  ProfileRoute: ProfileRoute,
+  ModuleIdRoute: ModuleIdRoute,
+  ModuleIdEditRoute: ModuleIdEditRoute,
+  ModuleIdStudyRoute: ModuleIdStudyRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -1,0 +1,114 @@
+export type Flashcard = { id: string; term: string; definition: string; known: boolean };
+export type StudyModule = { id: string; title: string; cards: Flashcard[]; updatedAt: number };
+export type TermPair = { term: string; definition: string };
+
+/** Share of cards marked "Знаю", as a whole percent. */
+export function modulePercent(module: Pick<StudyModule, "cards">): number {
+  if (module.cards.length === 0) return 0;
+  const known = module.cards.filter((c) => c.known).length;
+  return Math.round((known / module.cards.length) * 100);
+}
+
+export function termsLabel(count: number): string {
+  const mod10 = count % 10;
+  const mod100 = count % 100;
+  if (mod10 === 1 && mod100 !== 11) return `${count} термін`;
+  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return `${count} терміни`;
+  return `${count} термінів`;
+}
+
+/** Reads lines written as "word - translation"; lines without both parts are skipped. */
+export function parseBulk(text: string): TermPair[] {
+  const pairs: TermPair[] = [];
+  for (const raw of text.split(/\r?\n/)) {
+    const line = raw.trim();
+    if (!line) continue;
+    const match = /^(.+?)\s+[-–—]\s+(.+)$/.exec(line) ?? /^([^-–—]+)[-–—](.+)$/.exec(line);
+    const term = match?.[1]?.trim();
+    const definition = match?.[2]?.trim();
+    if (term && definition) pairs.push({ term, definition });
+  }
+  return pairs;
+}
+
+function seed(
+  id: string,
+  title: string,
+  updatedAt: number,
+  knownCount: number,
+  pairs: [string, string][],
+): StudyModule {
+  return {
+    id,
+    title,
+    updatedAt,
+    cards: pairs.map(([term, definition], i) => ({
+      id: `${id}-${i + 1}`,
+      term,
+      definition,
+      known: i < knownCount,
+    })),
+  };
+}
+
+export function seedModules(): StudyModule[] {
+  return [
+    seed("m1", "Їжа та напої", 4, 14, [
+      ["Apple", "Яблуко"],
+      ["Bread", "Хліб"],
+      ["Cheese", "Сир"],
+      ["Water", "Вода"],
+      ["Milk", "Молоко"],
+      ["Butter", "Масло"],
+      ["Egg", "Яйце"],
+      ["Honey", "Мед"],
+      ["Soup", "Суп"],
+      ["Tea", "Чай"],
+      ["Coffee", "Кава"],
+      ["Sugar", "Цукор"],
+      ["Salt", "Сіль"],
+      ["Strawberry", "Полуниця"],
+      ["Mushroom", "Гриб"],
+    ]),
+    seed("m2", "Подорожі", 3, 8, [
+      ["Airport", "Аеропорт"],
+      ["Ticket", "Квиток"],
+      ["Luggage", "Багаж"],
+      ["Passport", "Паспорт"],
+      ["Journey", "Подорож"],
+      ["Train", "Потяг"],
+      ["Map", "Мапа"],
+      ["Border", "Кордон"],
+      ["Departure", "Відправлення"],
+      ["Arrival", "Прибуття"],
+      ["Hotel", "Готель"],
+      ["Guide", "Екскурсовод"],
+    ]),
+    seed("m3", "Дім і побут", 2, 4, [
+      ["Kitchen", "Кухня"],
+      ["Window", "Вікно"],
+      ["Door", "Двері"],
+      ["Chair", "Стілець"],
+      ["Blanket", "Ковдра"],
+      ["Mirror", "Дзеркало"],
+      ["Shelf", "Полиця"],
+      ["Stairs", "Сходи"],
+      ["Roof", "Дах"],
+      ["Pillow", "Подушка"],
+    ]),
+    seed("m4", "Почуття", 1, 2, [
+      ["Joy", "Радість"],
+      ["Fear", "Страх"],
+      ["Hope", "Надія"],
+      ["Anger", "Гнів"],
+      ["Surprise", "Здивування"],
+      ["Calm", "Спокій"],
+      ["Pride", "Гордість"],
+      ["Sadness", "Сум"],
+      ["Tenderness", "Ніжність"],
+      ["Gratitude", "Вдячність"],
+      ["Curiosity", "Цікавість"],
+      ["Love", "Любов"],
+    ]),
+  ];
+}
