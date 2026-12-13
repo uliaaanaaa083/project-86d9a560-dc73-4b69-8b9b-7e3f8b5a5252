@@ -4,6 +4,7 @@ import { useState, type FormEvent } from "react";
 import { ModuleMissing } from "@/components/flashcards/ModuleMissing";
 import { iconButtonClass } from "@/components/flashcards/ScreenHeader";
 import { setCardKnown, useModules } from "@/hooks/use-modules";
+import { logStudyDay } from "@/hooks/use-study-dates";
 import {
   buildTestQuestions,
   isAnswerCorrect,
@@ -69,6 +70,7 @@ function ModuleTest({ module, origin }: { module: StudyModule; origin: ModuleOri
     setResult(ok);
     if (ok) setCorrect((n) => n + 1);
     setCardKnown(module.id, question.cardId, ok);
+    logStudyDay();
   };
 
   const next = () => {

@@ -1,8 +1,10 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowLeft, Bell, ChevronRight, Flame, Settings } from "lucide-react";
+import { ArrowLeft, Bell, ChevronRight, Settings } from "lucide-react";
 import { useState } from "react";
 import { InfoDialog } from "@/components/flashcards/InfoDialog";
 import { ScreenHeader, iconButtonClass } from "@/components/flashcards/ScreenHeader";
+import { StreakCalendar } from "@/components/flashcards/StreakCalendar";
+import { useStudyDates } from "@/hooks/use-study-dates";
 import { pageHead } from "@/lib/seo";
 
 export const Route = createFileRoute("/profile")({
@@ -10,21 +12,12 @@ export const Route = createFileRoute("/profile")({
   component: Profile,
 });
 
-const week: { day: string; date: number; active: boolean }[] = [
-  { day: "П", date: 6, active: false },
-  { day: "В", date: 7, active: true },
-  { day: "С", date: 8, active: false },
-  { day: "Чт", date: 9, active: true },
-  { day: "Пт", date: 10, active: false },
-  { day: "Сб", date: 11, active: true },
-  { day: "Нд", date: 12, active: false },
-];
-
 const wideButton =
   "flex h-14 w-full items-center gap-3 rounded-full border border-border bg-card px-5 text-base font-medium transition-colors hover:border-foreground/40";
 
 function Profile() {
   const [dialog, setDialog] = useState<"settings" | "notifications" | null>(null);
+  const studyDates = useStudyDates();
 
   return (
     <main className="pb-10">
@@ -55,25 +48,11 @@ function Profile() {
         </div>
 
         <h2 className="mb-3 mt-8 text-lg font-semibold">Досягнення</h2>
-        <section className="rounded-lg border border-border bg-card px-4 py-7 text-center">
-          <p className="font-serif text-3xl font-semibold">1 тиждень</p>
-          <div className="mx-auto mt-5 flex size-20 items-center justify-center rounded-full border border-border bg-background">
-            <Flame className="size-10" strokeWidth={1.4} />
-          </div>
-          <ol className="mt-6 grid grid-cols-7 gap-1">
-            {week.map((d) => (
-              <li key={d.date} className="flex flex-col items-center gap-2">
-                <span className="text-xs font-medium text-muted-foreground">{d.day}</span>
-                <span
-                  aria-label={d.active ? `${d.date}, заняття було` : `${d.date}`}
-                  className={`inline-flex size-9 items-center justify-center rounded-full text-sm font-semibold ${d.active ? "bg-primary text-primary-foreground" : ""}`}
-                >
-                  {d.date}
-                </span>
-              </li>
-            ))}
-          </ol>
-        </section>
+        {studyDates === null ? (
+          <div className="h-96 rounded-lg border border-border bg-card" aria-hidden />
+        ) : (
+          <StreakCalendar studyDates={studyDates} />
+        )}
       </div>
 
       <InfoDialog

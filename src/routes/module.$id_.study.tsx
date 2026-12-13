@@ -4,6 +4,7 @@ import { useState } from "react";
 import { ModuleMissing } from "@/components/flashcards/ModuleMissing";
 import { iconButtonClass } from "@/components/flashcards/ScreenHeader";
 import { setCardKnown, useModules } from "@/hooks/use-modules";
+import { logStudyDay } from "@/hooks/use-study-dates";
 import { modulePercent, parseOrigin, type ModuleOrigin, type StudyModule } from "@/lib/flashcards";
 import { pageHead } from "@/lib/seo";
 
@@ -35,6 +36,7 @@ function Study({ module, origin }: { module: StudyModule; origin: ModuleOrigin }
   const answer = (known: boolean) => {
     if (!card) return;
     setCardKnown(module.id, card.id, known);
+    logStudyDay();
     setFlipped(false);
     setIndex((i) => i + 1);
   };
