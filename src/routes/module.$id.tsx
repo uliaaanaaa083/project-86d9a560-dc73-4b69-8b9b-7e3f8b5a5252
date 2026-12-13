@@ -66,7 +66,7 @@ function ModuleDetails() {
                 Режим карток
               </Link>
               <Link
-                to="/module/$id/test"
+                to="/module/$id/quiz"
                 params={{ id: module.id }}
                 search={origin}
                 className="flex h-24 flex-col items-center justify-center gap-2 rounded-lg border border-border bg-primary px-3 text-center text-base font-semibold text-primary-foreground"

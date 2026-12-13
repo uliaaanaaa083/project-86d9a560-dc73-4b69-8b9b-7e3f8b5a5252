@@ -17,7 +17,7 @@ import {
 } from "@/lib/flashcards";
 import { pageHead } from "@/lib/seo";
 
-export const Route = createFileRoute("/module/$id_/test")({
+export const Route = createFileRoute("/module/$id_/quiz")({
   validateSearch: parseOrigin,
   head: () => pageHead("Режим тесту — Картки", "Перевірте себе: введіть значення або термін і дізнайтеся результат."),
   component: TestRoute,
@@ -224,7 +224,7 @@ function ModuleTest({ module, origin }: { module: StudyModule; origin: ModuleOri
 
         <div aria-live="polite" className="mt-4">
           {result === true ? (
-            <div className="flex items-center gap-3 rounded-lg border border-success bg-success/10 px-5 py-4 text-success">
+            <div className="flex items-center gap-3 rounded-lg border border-success bg-success-soft px-5 py-4 text-success">
               <Check className="size-5 shrink-0" strokeWidth={2} />
               <p className="font-semibold">Правильно!</p>
             </div>
